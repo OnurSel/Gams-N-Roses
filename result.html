@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>GAMS N' ROSES — Analysis Report</title>
+<link rel="icon" href="data:,">
+    <title>GAMS N' ROSES — Analysis Report</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -383,9 +384,10 @@ body {
     const optimalY = optimalData.y != null ? optimalData.y : '?';
     const optimalViolations = parseInt(optimalData.violations || 0, 10);
 
+    // If even the optimum draws no crowd, the player cannot do better: that is a full match.
     const percentage = optimalCrowd > 0
       ? Math.max(0, Math.min(100, (userCrowd / optimalCrowd) * 100))
-      : 0;
+      : 100;
 
     setText('resUser', `${userCrowd.toLocaleString('en-US')} 👥`);
     setText('resOpt', `${optimalCrowd.toLocaleString('en-US')} 👥`);

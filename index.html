@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>GAMS N' Roses - City Map</title>
     <link rel="stylesheet" href="css/style.css">
     <style>
@@ -109,43 +110,9 @@
     <canvas id="cityCanvas"></canvas>
 
     <script type="module" src="js/main.js"></script>
+    <script src="js/music.js"></script>
 
     <script>
-        // ── MUSIC (persistent across pages via sessionStorage) ──
-        const audio    = document.getElementById('bg-audio');
-        const musicBtn = document.getElementById('musicBtn');
-        let isMusicPlaying = false;
-        audio.volume = 0.35;
-
-        const savedTime     = parseFloat(sessionStorage.getItem('musicTime') || '0');
-        const wasMusicOn    = sessionStorage.getItem('musicPlaying') === 'true';
-        if (savedTime > 0) audio.currentTime = savedTime;
-        if (wasMusicOn) {
-            audio.play().then(() => {
-                isMusicPlaying = true;
-                musicBtn.textContent = '\u266B MUSIC ON';
-            }).catch(() => {});
-        }
-
-        musicBtn.addEventListener('click', () => {
-            if (isMusicPlaying) {
-                audio.pause();
-                musicBtn.textContent = '\u266B PLAY THEME';
-                isMusicPlaying = false;
-                sessionStorage.setItem('musicPlaying', 'false');
-            } else {
-                audio.play().catch(() => {});
-                musicBtn.textContent = '\u266B MUSIC ON';
-                isMusicPlaying = true;
-                sessionStorage.setItem('musicPlaying', 'true');
-            }
-        });
-
-        window.addEventListener('beforeunload', () => {
-            sessionStorage.setItem('musicTime',    String(audio.currentTime));
-            sessionStorage.setItem('musicPlaying', isMusicPlaying ? 'true' : 'false');
-        });
-
         // ── TOAST API (called from main.js via window.showToast) ──
         let _toastTimer = null;
         window.showToast = function(title, body) {

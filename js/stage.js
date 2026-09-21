@@ -2,13 +2,6 @@
 // GAMS N' ROSES — stage.js
 // ═══════════════════════════════════════════════════════════════════
 
-// ── ASSETS ─────────────────────────────────────────────────────────
-const imgBuilding = new Image();
-imgBuilding.src = 'img/building.png';
-
-const imgBuildingViolated = new Image();
-imgBuildingViolated.src = 'img/building_red.png';
-
 // ── ITEMS ──────────────────────────────────────────────────────────
 const ITEMS = [
   {
@@ -116,7 +109,8 @@ function getStageBaseDb() {
 let stageData = null;
 let selectedItem = null;
 let activeSlot = null;
-let currentCoins = 1200;
+const BUDGET = 1200;
+let currentCoins = BUDGET;
 
 const placedItems = {};
 SLOT_IDS.forEach(id => {
@@ -133,6 +127,8 @@ window.addEventListener('DOMContentLoaded', () => {
       stageData = null;
     }
   }
+
+  document.getElementById('baseTag').textContent = `BASE ${getStageBaseDb()} dB @ 1m`;
 
   buildPalette();
   buildSlots();
@@ -187,7 +183,8 @@ function buildPalette() {
 }
 
 function selectItem(item) {
-  selectedItem = selectedItem?.id === item.id ? null : item;
+  // selectItem(null) clears the selection (called after every placement)
+  selectedItem = item && selectedItem?.id !== item.id ? item : null;
 
   document.querySelectorAll('.item-card').forEach(card => {
     card.classList.remove('selected');
@@ -489,12 +486,7 @@ function updateScorePanel() {
   if (bar) {
     const pct = Math.min(100, Math.max(0, (adb - 50) / 50 * 100));
     bar.style.width = pct + '%';
-    bar.style.background =
-      dbColor(adb).replace('var(--', '').replace(')', '') === 'green'
-        ? '#39ff14'
-        : adb <= 85
-          ? '#ffc300'
-          : '#ff1744';
+    bar.style.background = dbColor(adb);
   }
 }
 
@@ -755,22 +747,15 @@ function drawBuildingDots(ctx, cx, cy) {
     ctx.stroke();
     ctx.setLineDash([]);
 
-    const imgSize = 32;
-    const currentImg = violated ? imgBuildingViolated : imgBuilding;
-
-    if (currentImg.complete && currentImg.naturalWidth !== 0) {
-      ctx.drawImage(currentImg, px - imgSize / 2, py - imgSize / 2, imgSize, imgSize);
-    } else {
-      ctx.fillStyle = violated ? '#ff1744' : '#39ff14';
-      ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    ctx.fillStyle = violated ? '#ff1744' : '#39ff14';
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fill();
 
     ctx.fillStyle = violated ? '#ff8a80' : 'rgba(200,208,224,0.9)';
     ctx.font = '10px "Share Tech Mono"';
     ctx.textAlign = 'center';
-    ctx.fillText(`${compassDeg}º • ${received.toFixed(0)}/${b.dbLimit}dB`, px, py - (imgSize / 2 + 6));
+    ctx.fillText(`${compassDeg}º • ${received.toFixed(0)}/${b.dbLimit}dB`, px, py - 12);
     ctx.textAlign = 'left';
   });
 }
@@ -890,65 +875,45 @@ window.showResults = async function () {
     return;
   }
 
-  const parsedStageData = JSON.parse(stageDataRaw);
-  const userCrowd = calculateCrowd();
-  const userDb = audienceDB();
+  localStorage.setItem('gams_userCrowd', String(calculateCrowd()));
+  localStorage.setItem('gams_userDb', audienceDB().toFixed(2));
 
-  localStorage.setItem('gams_userCrowd', String(userCrowd));
-  localStorage.setItem('gams_userDb', String(userDb.toFixed(2)));
+  const resultBtn = document.getElementById('resultsBtn');
+  const oldText = resultBtn.textContent;
+  resultBtn.disabled = true;
+  resultBtn.textContent = 'Calculating GAMSPy...';
 
-  const resultBtn = Array.from(document.querySelectorAll('button'))
-    .find(btn => btn.textContent.includes('View Results'));
-
-  const oldText = resultBtn ? resultBtn.textContent : null;
-
-  if (resultBtn) {
-    resultBtn.disabled = true;
-    resultBtn.textContent = 'Calculating GAMSPy...';
-    resultBtn.style.opacity = '0.7';
-    resultBtn.style.cursor = 'wait';
-  }
-
+  let data;
   try {
     const response = await fetch('http://127.0.0.1:5000/api/optimize', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(parsedStageData)
+      body: stageDataRaw
     });
-
-    const data = await response.json();
-
-    if (!response.ok || !data.ok) {
-      throw new Error(data.error || 'Optimization request failed.');
-    }
-
-    const optimal = data.result;
-
-    localStorage.setItem('gams_optimalData', JSON.stringify({
-      maxSeyirci: optimal.maxSeyirci ?? optimal.estimated_crowd ?? 0,
-      x: optimal.x ?? optimal.stage_pos?.x ?? 0,
-      y: optimal.y ?? optimal.stage_pos?.y ?? 0,
-      maxDb: optimal.maxDb ?? optimal.audience_db ?? 0,
-      placement: optimal.placement ?? {},
-      violations: optimal.violations ?? 0,
-      spent: optimal.spent ?? 0,
-      method: optimal.method ?? 'GAMSPy'
-    }));
-
-    window.location.href = 'result.html';
+    data = await response.json();
+    if (!response.ok || !data.ok) throw new Error(data.error || 'Optimization request failed.');
   } catch (err) {
     console.error(err);
     alert(
-      'GAMSPy optimization could not be completed automatically.\n\n' +
+      'GAMSPy optimization could not be completed.\n\n' +
       'Make sure api_server.py is running.\n\n' +
       'Error: ' + err.message
     );
-  } finally {
-    if (resultBtn) {
-      resultBtn.disabled = false;
-      resultBtn.textContent = oldText;
-      resultBtn.style.opacity = '1';
-      resultBtn.style.cursor = 'pointer';
-    }
+    resultBtn.disabled = false;
+    resultBtn.textContent = oldText;
+    return;
   }
+
+  const optimal = data.result;
+  localStorage.setItem('gams_optimalData', JSON.stringify({
+    maxSeyirci: optimal.estimated_crowd,
+    x: optimal.stage_pos.x,
+    y: optimal.stage_pos.y,
+    maxDb: optimal.audience_db,
+    placement: optimal.placement,
+    violations: optimal.violations,
+    spent: optimal.spent,
+    method: optimal.method
+  }));
+  window.location.href = 'result.html';
 };

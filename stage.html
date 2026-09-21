@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>GAMS N' ROSES — Stage Setup</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Barlow+Condensed:wght@300;400;600;700&display=swap" rel="stylesheet">
@@ -56,6 +57,7 @@
             font-family:'Barlow Condensed',sans-serif;font-size:11px;letter-spacing:2px;
             padding:5px 14px;cursor:pointer;text-transform:uppercase;transition:all .2s;}
         .back-btn:hover{border-color:var(--accent);color:var(--accent);}
+        .back-btn:disabled{opacity:.7;cursor:wait;}
 
         /* MAIN */
         .main{flex:1;display:grid;grid-template-columns:255px 1fr 275px;min-height:0;}
@@ -173,7 +175,7 @@
 
         <div class="hs">
             <div class="hs-lbl">Budget</div>
-            <div class="hs-val" id="hCoins" style="color:var(--gold)">1000 🪙</div>
+            <div class="hs-val" id="hCoins" style="color:var(--gold)">1200 🪙</div>
         </div>
         <div class="hs-sep"></div>
         
@@ -195,7 +197,7 @@
         </div>
     </div>
     
-    <button class="back-btn" style="border-color: var(--green); color: var(--green); margin-left: 15px;" onclick="showResults()">View Results →</button>
+    <button class="back-btn" id="resultsBtn" style="border-color: var(--green); color: var(--green); margin-left: 15px;" onclick="showResults()">View Results →</button>
 </header>
 
 <div class="main">
@@ -208,7 +210,7 @@
     <div class="stage-wrap" id="stageWrap">
         <canvas id="stageCanvas"></canvas>
         <div class="c-tag tl">STAGE · TOP VIEW</div>
-        <div class="c-tag br">BASE 92 dB @ 1m</div>
+        <div class="c-tag br" id="baseTag">BASE 92 dB @ 1m</div>
     </div>
 
     <aside class="score-panel">
@@ -232,41 +234,7 @@
 
 <script src="js/stage.js"></script>
 
-<script>
-    const audio    = document.getElementById('bg-audio');
-    const musicBtn = document.getElementById('musicBtn');
-    let isMusicPlaying = false;
-    audio.volume = 0.35;
-
-    const savedTime  = parseFloat(sessionStorage.getItem('musicTime') || '0');
-    const wasMusicOn = sessionStorage.getItem('musicPlaying') === 'true';
-    if (savedTime > 0) audio.currentTime = savedTime;
-    if (wasMusicOn) {
-        audio.play().then(() => {
-            isMusicPlaying = true;
-            musicBtn.innerText = "♫ MUSIC ON";
-        }).catch(() => {});
-    }
-
-    musicBtn.addEventListener('click', () => {
-        if (isMusicPlaying) {
-            audio.pause();
-            musicBtn.innerText = "♫ PLAY THEME";
-            isMusicPlaying = false;
-            sessionStorage.setItem('musicPlaying', 'false');
-        } else {
-            audio.play().catch(() => {});
-            musicBtn.innerText = "♫ MUSIC ON";
-            isMusicPlaying = true;
-            sessionStorage.setItem('musicPlaying', 'true');
-        }
-    });
-
-    window.addEventListener('beforeunload', () => {
-        sessionStorage.setItem('musicTime',    String(audio.currentTime));
-        sessionStorage.setItem('musicPlaying', isMusicPlaying ? 'true' : 'false');
-    });
-</script>
+<script src="js/music.js"></script>
 
 </body>
 </html>

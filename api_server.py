@@ -1,7 +1,7 @@
 from flask import Flask, jsonify, request
 from flask_cors import CORS
 
-from optimize_stage import GAMSPY_AVAILABLE, optimize
+from optimize_stage import GAMSPY_AVAILABLE, InfeasibleStage, optimize
 
 app = Flask(__name__)
 CORS(app)
@@ -32,13 +32,16 @@ def run_optimize():
                 "error": "Invalid stage data format. Expected keys: pos, data."
             }), 400
 
-        result = optimize(payload, prefer_gamspy=True)
-
         return jsonify({
             "ok": True,
-            "result": result
+            "result": optimize(payload)
         })
 
+    except InfeasibleStage as e:
+        return jsonify({
+            "ok": False,
+            "error": str(e)
+        }), 422
     except Exception as e:
         return jsonify({
             "ok": False,

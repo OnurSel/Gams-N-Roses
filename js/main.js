@@ -75,7 +75,9 @@ function runOptimization(wx, wy) {
         nearby[0]
     );
 
-    return { maxDb: Math.round(limiting.allowed * 10) / 10, status: 'optimal', nearby, limitingBuilding: limiting };
+    // Round down: rounding up could push the limiting building over its limit
+    // before any equipment is placed, leaving the stage in violation from the start.
+    return { maxDb: Math.floor(limiting.allowed * 10) / 10, status: 'optimal', nearby, limitingBuilding: limiting };
 }
 
 function isBlockedByBuilding(building, worldPos) {

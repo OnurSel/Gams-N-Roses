@@ -43,8 +43,8 @@ At the end of the game:
 ## ⚙️ Installation
 ### 1. Clone the Project
 ```bash
-git clone <repo-url>
-cd gams-n-roses
+git clone https://github.com/OnurSel/Gams-N-Roses.git
+cd Gams-N-Roses
 ```
 ### 2. Install Python Packages
 ```bash
@@ -54,13 +54,20 @@ pip install flask flask-cors gamspy
 ## ▶️ How to Run
 ### 1. Start the Backend Server
 ```bash
-py api_server.py
+python api_server.py
 ```
-Note: The server will be running on: http://127.0.0.1:5000
+The server runs on http://127.0.0.1:5000 (check http://127.0.0.1:5000/api/health).
 
 ### 2. Start the Frontend
-You can use the Live Server extension in VS Code or simply open the file in your browser:
+The map uses ES modules, so the pages must be served over HTTP (opening the file directly with `file://` does not work). From the project folder:
+```bash
+python -m http.server 5500
+```
+Then open http://127.0.0.1:5500/home.html (the VS Code Live Server extension works too).
 
-Main File: home.html
-
-Recommended Port: http://127.0.0.1:5500
+## ✅ Tests
+The optimizer is checked against an exhaustive search of every affordable layout (918,585 per stage) on random stages:
+```bash
+pip install pytest
+python -m pytest tests
+```

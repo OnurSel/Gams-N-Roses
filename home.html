@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:,">
     <title>GAMS N' Roses - Home</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
@@ -295,44 +296,9 @@
         </div>
     </div>
 
+    <script src="js/music.js"></script>
     <script>
-        const audio    = document.getElementById('bg-audio');
-        const musicBtn = document.getElementById('musicBtn');
-        const modal    = document.getElementById('howtoModal');
-        let   playing  = false;
-
-        audio.volume = 0.35;
-
-        // Resume from saved position
-        const savedTime  = parseFloat(sessionStorage.getItem('musicTime') || '0');
-        const wasMusicOn = sessionStorage.getItem('musicPlaying') === 'true';
-        if (savedTime > 0) audio.currentTime = savedTime;
-        if (wasMusicOn) {
-            audio.play().then(() => {
-                playing = true;
-                musicBtn.textContent = "♪ MUSIC ON";
-            }).catch(() => {});
-        }
-
-        musicBtn.addEventListener('click', () => {
-            if (playing) {
-                audio.pause();
-                musicBtn.textContent = "♪ PLAY THEME";
-                playing = false;
-                sessionStorage.setItem('musicPlaying', 'false');
-            } else {
-                audio.play().catch(() => {});
-                musicBtn.textContent = "♪ MUSIC ON";
-                playing = true;
-                sessionStorage.setItem('musicPlaying', 'true');
-            }
-        });
-
-        window.addEventListener('beforeunload', () => {
-            sessionStorage.setItem('musicTime',    String(audio.currentTime));
-            sessionStorage.setItem('musicPlaying', playing ? 'true' : 'false');
-        });
-
+        const modal = document.getElementById('howtoModal');
         document.getElementById('howToBtn').onclick    = () => modal.style.display = 'flex';
         document.getElementById('closeModalBtn').onclick = () => modal.style.display = 'none';
         modal.addEventListener('click', e => { if (e.target === modal) modal.style.display = 'none'; });

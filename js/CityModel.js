@@ -9,9 +9,6 @@ export class CityModel {
         this.roadGrid = new Array(CONFIG.GRID_SIZE).fill(false)
             .map(() => new Array(CONFIG.GRID_SIZE).fill(false));
 
-        const GS = CONFIG.GRID_SIZE;
-        const center = Math.floor(GS / 2);
-
         this.reservedZones = [];
         const numReservedZones = 6 + Math.floor(Math.random() * 7); 
         
